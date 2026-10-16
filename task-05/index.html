@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task 5 - Age Eligibility Checker (prompt, alert, document.write, if-else &amp; ternary)</title>
+  <style>
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      margin: 0;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    h1, h2 {
+      margin-top: 0;
+      color: #38bdf8;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    input[type="number"], input[type="text"] {
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 1rem;
+    }
+
+    button {
+      padding: 0.65rem 1.1rem;
+      border: none;
+      border-radius: 8px;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0369a1;
+    }
+
+    button.secondary {
+      background: #7c3aed;
+    }
+
+    button.secondary:hover {
+      background: #6d28d9;
+    }
+
+    .result-box {
+      background: #0f172a;
+      border-left: 4px solid #38bdf8;
+      padding: 1rem;
+      border-radius: 6px;
+      line-height: 1.6;
+    }
+
+    .doc-write-box {
+      background: #0f172a;
+      border: 1px dashed #475569;
+      padding: 1rem;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Task 5: Age Eligibility Checker</h1>
+      <p>
+        Demonstrates <code>prompt()</code>, <code>alert()</code>, <code>document.write()</code>,
+        <code>if-else</code> statements, and the ternary operator (<code>? :</code>).
+      </p>
+
+      <div class="row">
+        <button type="button" onclick="runPromptFlow()">Run prompt() + alert() Check</button>
+        <button type="button" class="secondary" onclick="runDocumentWriteDemo()">Run document.write() Report</button>
+      </div>
+
+      <h2>Interactive Input Check</h2>
+      <div class="row">
+        <input type="text" id="nameInput" placeholder="Enter your name" value="Alex" />
+        <input type="number" id="ageInput" placeholder="Enter your age" min="0" max="130" value="20" />
+        <button type="button" onclick="checkFromInputs()">Check Eligibility</button>
+      </div>
+
+      <div id="output" class="result-box">
+        Click a button above to evaluate age eligibility using <code>if-else</code> and ternary logic.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Inline <code>document.write()</code> Output on Load</h2>
+      <div class="doc-write-box">
+        <script>
+          var defaultAge = 18;
+          var voteStatus = defaultAge >= 18 ? "Eligible to Vote (Ternary)" : "Not Eligible to Vote (Ternary)";
+          document.write(
+            "<p><strong>document.write() Sample (Age " + defaultAge + "):</strong> " + voteStatus + "</p>"
+          );
+        </script>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function evaluateEligibility(name, age) {
+      if (Number.isNaN(age) || age < 0 || age > 130) {
+        return { valid: false, message: "Please enter a valid age between 0 and 130." };
+      }
+
+      // Conditional logic using if-else
+      var category;
+      if (age < 13) {
+        category = "Child";
+      } else if (age < 18) {
+        category = "Minor / Teenager";
+      } else if (age < 60) {
+        category = "Adult";
+      } else {
+        category = "Senior Citizen";
+      }
+
+      // Conditional logic using ternary operator
+      var votingStatus = age >= 18 ? "Eligible to vote" : "Not eligible to vote";
+      var drivingStatus = age >= 18 ? "Eligible for full driving license" : (age >= 16 ? "Eligible for learner permit" : "Not eligible to drive");
+      var seniorDiscount = age >= 60 ? "Eligible for senior citizen benefits" : "Standard citizen tier";
+
+      return {
+        valid: true,
+        name: name || "User",
+        age: age,
+        category: category,
+        votingStatus: votingStatus,
+        drivingStatus: drivingStatus,
+        seniorDiscount: seniorDiscount
+      };
+    }
+
+    function renderResult(res) {
+      var box = document.getElementById("output");
+      if (!res.valid) {
+        box.innerHTML = "<strong>Error:</strong> " + res.message;
+        return;
+      }
+      box.innerHTML =
+        "<strong>Name:</strong> " + res.name + "<br>" +
+        "<strong>Age:</strong> " + res.age + " (" + res.category + ")<br>" +
+        "<strong>Voting (Ternary):</strong> " + res.votingStatus + "<br>" +
+        "<strong>Driving (Ternary):</strong> " + res.drivingStatus + "<br>" +
+        "<strong>Benefits (Ternary):</strong> " + res.seniorDiscount;
+    }
+
+    function checkFromInputs() {
+      var name = document.getElementById("nameInput").value.trim();
+      var age = Number(document.getElementById("ageInput").value);
+      var res = evaluateEligibility(name, age);
+      renderResult(res);
+    }
+
+    function runPromptFlow() {
+      var name = prompt("Enter your name:", "Harsh");
+      if (name === null) return;
+      var ageInput = prompt("Enter your age:", "21");
+      if (ageInput === null) return;
+
+      var res = evaluateEligibility(name.trim(), Number(ageInput));
+      renderResult(res);
+
+      if (res.valid) {
+        alert(
+          res.name + " (Age " + res.age + ")\n" +
+          "Category: " + res.category + "\n" +
+          res.votingStatus + "\n" +
+          res.drivingStatus
+        );
+      } else {
+        alert(res.message);
+      }
+    }
+
+    function runDocumentWriteDemo() {
+      var name = prompt("Enter name for document.write() report:", "Harsh");
+      if (name === null) return;
+      var ageStr = prompt("Enter age for document.write() report:", "19");
+      if (ageStr === null) return;
+
+      var res = evaluateEligibility(name.trim(), Number(ageStr));
+      document.open();
+      document.write("<!DOCTYPE html><html><head><title>Eligibility Report</title></head><body style='font-family:sans-serif;padding:2rem;background:#0f172a;color:#e2e8f0;'>");
+      if (res.valid) {
+        document.write("<h1>Age Eligibility Report (via document.write)</h1>");
+        document.write("<p><strong>Name:</strong> " + res.name + "</p>");
+        document.write("<p><strong>Age:</strong> " + res.age + " (" + res.category + ")</p>");
+        document.write("<p><strong>Voting:</strong> " + res.votingStatus + "</p>");
+        document.write("<p><strong>Driving:</strong> " + res.drivingStatus + "</p>");
+        document.write("<p><strong>Benefits:</strong> " + res.seniorDiscount + "</p>");
+      } else {
+        document.write("<p style='color:#f87171;'>" + res.message + "</p>");
+      }
+      document.write("<button onclick='location.reload()' style='padding:0.6rem 1rem;margin-top:1rem;cursor:pointer;'>Back to Checker</button>");
+      document.write("</body></html>");
+      document.close();
+    }
+  </script>
+</body>
+</html>
