@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task 6 - Functions, Closures, IIFE &amp; Array Methods</title>
+  <style>
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #0b1120;
+      color: #e2e8f0;
+      margin: 0;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #172033;
+      border: 1px solid #293548;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    h1, h2 {
+      margin-top: 0;
+      color: #38bdf8;
+    }
+
+    button {
+      padding: 0.55rem 1rem;
+      border: none;
+      border-radius: 8px;
+      background: #0ea5e9;
+      color: #082f49;
+      font-weight: 700;
+      cursor: pointer;
+      margin-right: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    button:hover {
+      background: #38bdf8;
+    }
+
+    input {
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      width: 280px;
+      max-width: 100%;
+    }
+
+    pre {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      line-height: 1.55;
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Task 6: JavaScript Functions, Closures, IIFE &amp; Array Methods</h1>
+      <p>Interactive demonstrations of closures, Immediately Invoked Function Expressions (IIFE), and array transformations (<code>map</code>, <code>filter</code>, <code>reduce</code>, <code>forEach</code>).</p>
+    </div>
+
+    <div class="card">
+      <h2>1. Closure &amp; Function Factory</h2>
+      <button type="button" onclick="incrementCounter()">Increment Closure Counter</button>
+      <button type="button" onclick="resetCounter()">Reset Counter</button>
+      <pre id="closureOut"></pre>
+    </div>
+
+    <div class="card">
+      <h2>2. IIFE (Immediately Invoked Function Expression)</h2>
+      <pre id="iifeOut"></pre>
+    </div>
+
+    <div class="card">
+      <h2>3. Array Methods (<code>map</code>, <code>filter</code>, <code>reduce</code>, <code>forEach</code>)</h2>
+      <p>Enter comma-separated numbers:</p>
+      <div style="margin-bottom: 0.75rem;">
+        <input id="numbersInput" type="text" value="12, 5, 28, 9, 44, 17, 3" />
+        <button type="button" onclick="runArrayMethods()">Process Array</button>
+      </div>
+      <pre id="arrayOut"></pre>
+    </div>
+  </div>
+
+  <script>
+    // 1. Closure example: private state preserved across calls
+    function createCounter(initialValue) {
+      var count = initialValue;
+      return {
+        increment: function () {
+          count += 1;
+          return count;
+        },
+        reset: function () {
+          count = initialValue;
+          return count;
+        },
+        value: function () {
+          return count;
+        }
+      };
+    }
+
+    function createMultiplier(factor) {
+      return function (num) {
+        return num * factor;
+      };
+    }
+
+    var counter = createCounter(0);
+    var triple = createMultiplier(3);
+
+    function renderClosure(val) {
+      document.getElementById("closureOut").textContent =
+        "Current closure count: " + val + "\n" +
+        "Multiplier closure triple(" + val + ") = " + triple(val);
+    }
+
+    function incrementCounter() {
+      renderClosure(counter.increment());
+    }
+
+    function resetCounter() {
+      renderClosure(counter.reset());
+    }
+
+    renderClosure(counter.value());
+
+    // 2. IIFE example: executes immediately with isolated scope
+    (function (appName, version) {
+      var secretKey = "IIFE-PRIVATE-" + version;
+      document.getElementById("iifeOut").textContent =
+        "Executed immediately on load!\n" +
+        "App: " + appName + " v" + version + "\n" +
+        "Scoped token (not leaked to window): " + secretKey;
+    })("Task6Lab", "1.0");
+
+    // 3. Array methods: map, filter, reduce, forEach
+    function runArrayMethods() {
+      var raw = document.getElementById("numbersInput").value;
+      var nums = raw
+        .split(",")
+        .map(function (s) { return Number(s.trim()); })
+        .filter(function (n) { return !Number.isNaN(n); });
+
+      var doubled = nums.map(function (n) { return n * 2; });
+      var greaterThanTen = nums.filter(function (n) { return n > 10; });
+      var totalSum = nums.reduce(function (acc, n) { return acc + n; }, 0);
+
+      var forEachLines = [];
+      nums.forEach(function (n, idx) {
+        forEachLines.push("Index " + idx + " -> " + n + " (" + (n % 2 === 0 ? "Even" : "Odd") + ")");
+      });
+
+      document.getElementById("arrayOut").textContent =
+        "Original Array: [" + nums.join(", ") + "]\n" +
+        "map (x2):       [" + doubled.join(", ") + "]\n" +
+        "filter (> 10):  [" + greaterThanTen.join(", ") + "]\n" +
+        "reduce (sum):   " + totalSum + "\n\n" +
+        "forEach output:\n" + forEachLines.join("\n");
+    }
+
+    runArrayMethods();
+  </script>
+</body>
+</html>
