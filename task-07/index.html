@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task 7 - DOM Manipulation: To-Do List &amp; Image Gallery</title>
+  <style>
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      margin: 0;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    h1 {
+      grid-column: 1 / -1;
+      margin: 0;
+      color: #38bdf8;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #7dd3fc;
+    }
+
+    .todo-input-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    button {
+      padding: 0.55rem 0.9rem;
+      border: none;
+      border-radius: 8px;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.remove-btn {
+      background: #dc2626;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.85rem;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    li.todo-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.6rem 0.85rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .main-preview {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid #38bdf8;
+      display: block;
+    }
+
+    .caption {
+      margin: 0.6rem 0 1rem;
+      color: #cbd5e1;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .thumbs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+    }
+
+    .thumb {
+      width: 100%;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      opacity: 0.75;
+      transition: transform 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+    }
+
+    .thumb:hover, .thumb.active {
+      opacity: 1;
+      border-color: #38bdf8;
+      transform: scale(1.03);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Task 7: DOM Manipulation (To-Do List &amp; Image Gallery)</h1>
+
+    <section class="card">
+      <h2>Basic To-Do List</h2>
+      <div class="todo-input-row">
+        <input type="text" id="todoInput" placeholder="Enter a new task..." />
+        <button type="button" id="addTodoBtn">Add</button>
+      </div>
+      <ul id="todoList"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Interactive Image Gallery</h2>
+      <img id="mainImage" class="main-preview" alt="Gallery Preview" />
+      <p id="imageCaption" class="caption"></p>
+      <div id="thumbsContainer" class="thumbs"></div>
+    </section>
+  </div>
+
+  <script>
+    // --- Part 1: Basic To-Do List ---
+    var todoInput = document.getElementById("todoInput");
+    var addTodoBtn = document.getElementById("addTodoBtn");
+    var todoList = document.getElementById("todoList");
+
+    function addTodoItem(text) {
+      var trimmed = text.trim();
+      if (!trimmed) return;
+
+      var li = document.createElement("li");
+      li.className = "todo-item";
+
+      var span = document.createElement("span");
+      span.textContent = trimmed;
+
+      var removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "remove-btn";
+      removeBtn.textContent = "Remove";
+      removeBtn.addEventListener("click", function () {
+        todoList.removeChild(li);
+      });
+
+      li.appendChild(span);
+      li.appendChild(removeBtn);
+      todoList.appendChild(li);
+    }
+
+    addTodoBtn.addEventListener("click", function () {
+      addTodoItem(todoInput.value);
+      todoInput.value = "";
+      todoInput.focus();
+    });
+
+    todoInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        addTodoBtn.click();
+      }
+    });
+
+    ["Learn DOM selectors", "Build Image Gallery", "Practice Event Listeners"].forEach(addTodoItem);
+
+    // --- Part 2: Image Gallery with Event Listeners ---
+    function makeSvgDataUri(title, bg1, bg2, symbol) {
+      var svg =
+        "<svg xmlns='http://www.w3.org/2000/svg' width='640' height='360'>" +
+        "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>" +
+        "<stop offset='0%' stop-color='" + bg1 + "'/><stop offset='100%' stop-color='" + bg2 + "'/>" +
+        "</linearGradient></defs>" +
+        "<rect width='640' height='360' fill='url(#g)'/>" +
+        "<text x='50%' y='45%' dominant-baseline='middle' text-anchor='middle' font-size='72' fill='#ffffff'>" + symbol + "</text>" +
+        "<text x='50%' y='74%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='28' font-weight='bold' fill='#ffffff'>" + title + "</text>" +
+        "</svg>";
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
+    var galleryItems = [
+      { title: "Mountain Dawn", src: makeSvgDataUri("Mountain Dawn", "#1e3a8a", "#06b6d4", "&#9968;") },
+      { title: "Ocean Breeze", src: makeSvgDataUri("Ocean Breeze", "#0f766e", "#38bdf8", "&#127754;") },
+      { title: "Desert Sunset", src: makeSvgDataUri("Desert Sunset", "#9a3412", "#f59e0b", "&#127749;") },
+      { title: "Northern Lights", src: makeSvgDataUri("Northern Lights", "#3b0764", "#10b981", "&#10024;") }
+    ];
+
+    var mainImage = document.getElementById("mainImage");
+    var imageCaption = document.getElementById("imageCaption");
+    var thumbsContainer = document.getElementById("thumbsContainer");
+
+    function selectImage(index) {
+      var item = galleryItems[index];
+      mainImage.src = item.src;
+      mainImage.alt = item.title;
+      imageCaption.textContent = item.title;
+
+      var allThumbs = thumbsContainer.querySelectorAll(".thumb");
+      allThumbs.forEach(function (img, idx) {
+        img.classList.toggle("active", idx === index);
+      });
+    }
+
+    galleryItems.forEach(function (item, index) {
+      var thumb = document.createElement("img");
+      thumb.src = item.src;
+      thumb.alt = item.title;
+      thumb.className = "thumb";
+      thumb.addEventListener("click", function () {
+        selectImage(index);
+      });
+      thumbsContainer.appendChild(thumb);
+    });
+
+    selectImage(0);
+  </script>
+</body>
+</html>
