@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task 8 - Advanced To-Do List &amp; Dynamic Chessboard</title>
+  <style>
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #0b1120;
+      color: #e2e8f0;
+      margin: 0;
+      padding: 2rem 1rem;
+    }
+
+    .layout {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .card {
+      background: #172033;
+      border: 1px solid #293548;
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    h1 {
+      grid-column: 1 / -1;
+      margin: 0;
+      color: #38bdf8;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #7dd3fc;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    button {
+      padding: 0.45rem 0.75rem;
+      border: none;
+      border-radius: 6px;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #475569;
+    }
+
+    button.danger {
+      background: #dc2626;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    li.adv-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .left-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex: 1;
+    }
+
+    .done {
+      text-decoration: line-through;
+      color: #64748b;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.3rem;
+    }
+
+    #chessboardContainer {
+      display: inline-block;
+      border: 4px solid #334155;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <h1>Task 8: Extended To-Do List &amp; Dynamic Chessboard</h1>
+
+    <section class="card">
+      <h2>Extended To-Do List</h2>
+      <div class="input-row">
+        <input type="text" id="advTodoInput" placeholder="Add a task..." />
+        <button type="button" id="advAddBtn">Add</button>
+      </div>
+      <ul id="advTodoList"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Dynamic 8&times;8 Chessboard (JS Loops)</h2>
+      <p style="color:#94a3b8;margin-top:0;">Generated dynamically with nested JavaScript loops and programmatic CSS styling.</p>
+      <div id="chessboardContainer"></div>
+    </section>
+  </div>
+
+  <script>
+    // --- Part 1: Extended To-Do List (Checkboxes, Move Up/Down, Remove) ---
+    var advInput = document.getElementById("advTodoInput");
+    var advAddBtn = document.getElementById("advAddBtn");
+    var advList = document.getElementById("advTodoList");
+
+    function createAdvancedTodo(labelText) {
+      var text = labelText.trim();
+      if (!text) return;
+
+      var li = document.createElement("li");
+      li.className = "adv-item";
+
+      var left = document.createElement("div");
+      left.className = "left-group";
+
+      var checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+
+      var span = document.createElement("span");
+      span.textContent = text;
+
+      checkbox.addEventListener("change", function () {
+        span.classList.toggle("done", checkbox.checked);
+      });
+
+      left.appendChild(checkbox);
+      left.appendChild(span);
+
+      var actions = document.createElement("div");
+      actions.className = "actions";
+
+      var upBtn = document.createElement("button");
+      upBtn.type = "button";
+      upBtn.className = "secondary";
+      upBtn.textContent = "Up";
+      upBtn.addEventListener("click", function () {
+        if (li.previousElementSibling) {
+          advList.insertBefore(li, li.previousElementSibling);
+        }
+      });
+
+      var downBtn = document.createElement("button");
+      downBtn.type = "button";
+      downBtn.className = "secondary";
+      downBtn.textContent = "Down";
+      downBtn.addEventListener("click", function () {
+        if (li.nextElementSibling) {
+          advList.insertBefore(li.nextElementSibling, li);
+        }
+      });
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "danger";
+      delBtn.textContent = "X";
+      delBtn.addEventListener("click", function () {
+        advList.removeChild(li);
+      });
+
+      actions.appendChild(upBtn);
+      actions.appendChild(downBtn);
+      actions.appendChild(delBtn);
+
+      li.appendChild(left);
+      li.appendChild(actions);
+      advList.appendChild(li);
+    }
+
+    advAddBtn.addEventListener("click", function () {
+      createAdvancedTodo(advInput.value);
+      advInput.value = "";
+      advInput.focus();
+    });
+
+    advInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") advAddBtn.click();
+    });
+
+    ["Design UI layout", "Implement move up/down", "Generate chessboard grid"].forEach(createAdvancedTodo);
+
+    // --- Part 2: Dynamic Chessboard using JS Loops & Programmatic Styling ---
+    var board = document.getElementById("chessboardContainer");
+    board.style.display = "grid";
+    board.style.gridTemplateColumns = "repeat(8, 44px)";
+    board.style.gridTemplateRows = "repeat(8, 44px)";
+
+    var backRankBlack = ["\u265C", "\u265E", "\u265D", "\u265B", "\u265A", "\u265D", "\u265E", "\u265C"];
+    var backRankWhite = ["\u2656", "\u2658", "\u2657", "\u2655", "\u2654", "\u2657", "\u2658", "\u2656"];
+
+    for (var row = 0; row < 8; row++) {
+      for (var col = 0; col < 8; col++) {
+        var cell = document.createElement("div");
+        var isLight = (row + col) % 2 === 0;
+
+        cell.style.width = "44px";
+        cell.style.height = "44px";
+        cell.style.display = "flex";
+        cell.style.alignItems = "center";
+        cell.style.justifyContent = "center";
+        cell.style.fontSize = "26px";
+        cell.style.userSelect = "none";
+        cell.style.backgroundColor = isLight ? "#f1f5f9" : "#334155";
+        cell.style.color = row < 2 ? "#0f172a" : (row > 5 ? "#0284c7" : "#0f172a");
+
+        if (row === 0) cell.textContent = backRankBlack[col];
+        else if (row === 1) cell.textContent = "\u265F";
+        else if (row === 6) cell.textContent = "\u2659";
+        else if (row === 7) cell.textContent = backRankWhite[col];
+
+        board.appendChild(cell);
+      }
+    }
+  </script>
+</body>
+</html>
