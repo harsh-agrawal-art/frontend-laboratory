@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task 9 - Asynchronous Programming (setTimeout &amp; Promises)</title>
+  <style>
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      margin: 0;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #38bdf8;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    button {
+      padding: 0.6rem 1rem;
+      border: none;
+      border-radius: 8px;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.fail-btn {
+      background: #dc2626;
+    }
+
+    select {
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    .status {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      background: #0f172a;
+      border-left: 4px solid #38bdf8;
+      margin-bottom: 1rem;
+    }
+
+    ul.records {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    ul.records li {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Task 9: Async Server Data Fetch Simulation</h1>
+      <p>Simulates asynchronous server fetching with <code>setTimeout</code> wrapped inside a JavaScript <code>Promise</code>.</p>
+
+      <div class="controls">
+        <label for="delaySelect">Delay:</label>
+        <select id="delaySelect">
+          <option value="1000">1.0s</option>
+          <option value="2000" selected>2.0s</option>
+          <option value="3000">3.0s</option>
+        </select>
+        <button type="button" id="fetchSuccessBtn">Fetch Data (Resolve)</button>
+        <button type="button" class="fail-btn" id="fetchFailBtn">Simulate Server Error (Reject)</button>
+      </div>
+
+      <div id="statusBox" class="status">Ready. Click a button to simulate a server request.</div>
+      <ul id="dataList" class="records"></ul>
+    </div>
+  </div>
+
+  <script>
+    function simulateServerFetch(delayMs, shouldFail) {
+      return new Promise(function (resolve, reject) {
+        setTimeout(function () {
+          if (shouldFail) {
+            reject(new Error("503 Service Unavailable: Simulated server timeout."));
+            return;
+          }
+
+          resolve([
+            { id: 101, name: "User Profile API", latency: delayMs + "ms", status: "Active" },
+            { id: 102, name: "Portfolio Projects API", latency: delayMs + "ms", status: "Active" },
+            { id: 103, name: "Notifications Stream", latency: delayMs + "ms", status: "Synced" }
+          ]);
+        }, delayMs);
+      });
+    }
+
+    var statusBox = document.getElementById("statusBox");
+    var dataList = document.getElementById("dataList");
+    var delaySelect = document.getElementById("delaySelect");
+
+    function runSimulation(shouldFail) {
+      var delay = Number(delaySelect.value);
+      dataList.innerHTML = "";
+      statusBox.style.borderLeftColor = "#f59e0b";
+      statusBox.textContent = "Fetching from simulated server (" + delay + "ms delay)...";
+
+      simulateServerFetch(delay, shouldFail)
+        .then(function (records) {
+          statusBox.style.borderLeftColor = "#10b981";
+          statusBox.textContent = "Promise resolved! Received " + records.length + " records after " + delay + "ms.";
+          records.forEach(function (item) {
+            var li = document.createElement("li");
+            li.innerHTML =
+              "<strong>#" + item.id + " &mdash; " + item.name + "</strong><br>" +
+              "<small>Status: " + item.status + " | Latency: " + item.latency + "</small>";
+            dataList.appendChild(li);
+          });
+        })
+        .catch(function (err) {
+          statusBox.style.borderLeftColor = "#ef4444";
+          statusBox.textContent = "Promise rejected: " + err.message;
+        });
+    }
+
+    document.getElementById("fetchSuccessBtn").addEventListener("click", function () {
+      runSimulation(false);
+    });
+
+    document.getElementById("fetchFailBtn").addEventListener("click", function () {
+      runSimulation(true);
+    });
+  </script>
+</body>
+</html>
