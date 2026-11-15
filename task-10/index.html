@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task 10 - University Finder (Fetch API &amp; async/await)</title>
+  <style>
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #0b1120;
+      color: #e2e8f0;
+      margin: 0;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #172033;
+      border: 1px solid #293548;
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #38bdf8;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 1rem;
+    }
+
+    button {
+      padding: 0.65rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0369a1;
+    }
+
+    .status {
+      margin-bottom: 1rem;
+      color: #94a3b8;
+    }
+
+    .uni-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .uni-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 1rem;
+    }
+
+    .uni-card h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1rem;
+      color: #f8fafc;
+    }
+
+    .uni-card a {
+      color: #38bdf8;
+      word-break: break-all;
+      text-decoration: none;
+    }
+
+    .uni-card a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Task 10: University Finder (Fetch API)</h1>
+      <p>Enter a country name to fetch and display university names and official websites using <code>fetch()</code> and <code>async/await</code>.</p>
+
+      <form id="searchForm" class="search-row">
+        <input type="text" id="countryInput" placeholder="e.g. India, Canada, Japan" value="India" required />
+        <button type="submit">Search Universities</button>
+      </form>
+
+      <div id="statusText" class="status">Enter a country and click Search Universities.</div>
+      <div id="resultsGrid" class="uni-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    var form = document.getElementById("searchForm");
+    var countryInput = document.getElementById("countryInput");
+    var statusText = document.getElementById("statusText");
+    var resultsGrid = document.getElementById("resultsGrid");
+
+    async function fetchUniversitiesByCountry(country) {
+      var encoded = encodeURIComponent(country);
+      var primaryUrl = "https://universities.hipolabs.com/search?country=" + encoded;
+      try {
+        var response = await fetch(primaryUrl);
+        if (!response.ok) throw new Error("Primary API HTTP " + response.status);
+        return await response.json();
+      } catch (_err) {
+        // Fallback to Hipo's official dataset mirror over HTTPS
+        var fallbackUrl = "https://raw.githubusercontent.com/Hipo/university-domains-list/master/world_universities_and_domains.json";
+        var fallbackRes = await fetch(fallbackUrl);
+        if (!fallbackRes.ok) throw new Error("Fallback dataset HTTP " + fallbackRes.status);
+        var allData = await fallbackRes.json();
+        var lower = country.toLowerCase();
+        return allData.filter(function (u) {
+          return u.country && u.country.toLowerCase() === lower;
+        });
+      }
+    }
+
+    function renderUniversities(country, universities) {
+      resultsGrid.innerHTML = "";
+      if (!universities.length) {
+        statusText.textContent = "No universities found for \"" + country + "\".";
+        return;
+      }
+
+      var maxDisplay = universities.slice(0, 30);
+      statusText.textContent =
+        "Showing " + maxDisplay.length + " of " + universities.length + " universities in " + country + ".";
+
+      maxDisplay.forEach(function (uni) {
+        var card = document.createElement("div");
+        card.className = "uni-card";
+
+        var title = document.createElement("h3");
+        title.textContent = uni.name;
+        card.appendChild(title);
+
+        var site = (uni.web_pages && uni.web_pages[0]) || "";
+        if (site) {
+          var link = document.createElement("a");
+          link.href = site;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = site;
+          card.appendChild(link);
+        } else {
+          var noSite = document.createElement("span");
+          noSite.textContent = "No website listed";
+          card.appendChild(noSite);
+        }
+
+        resultsGrid.appendChild(card);
+      });
+    }
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      var country = countryInput.value.trim();
+      if (!country) return;
+
+      resultsGrid.innerHTML = "";
+      statusText.textContent = "Loading universities for " + country + "...";
+
+      try {
+        var data = await fetchUniversitiesByCountry(country);
+        renderUniversities(country, data);
+      } catch (err) {
+        statusText.textContent = "Failed to fetch university data: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
