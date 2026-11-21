@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task 11 - jQuery Interactivity (FAQ Toggle, Dynamic CSS &amp; Login Fade)</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js" crossorigin="anonymous"></script>
+  <style>
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      margin: 0;
+      padding: 2rem 1rem;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    h1, h2 {
+      margin-top: 0;
+      color: #38bdf8;
+    }
+
+    button {
+      padding: 0.55rem 1rem;
+      border: none;
+      border-radius: 8px;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .faq-item {
+      border: 1px solid #334155;
+      border-radius: 8px;
+      margin-bottom: 0.6rem;
+      overflow: hidden;
+    }
+
+    .faq-question {
+      background: #0f172a;
+      padding: 0.85rem 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .faq-answer {
+      display: none;
+      padding: 0.85rem 1rem;
+      background: #172033;
+      color: #cbd5e1;
+      border-top: 1px solid #334155;
+    }
+
+    #styleTarget {
+      padding: 1rem;
+      border-radius: 8px;
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      margin-top: 0.75rem;
+    }
+
+    #loginPanel {
+      display: none;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-top: 1rem;
+      max-width: 380px;
+    }
+
+    #loginPanel input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.55rem 0.75rem;
+      margin-bottom: 0.75rem;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Task 11: jQuery Interactive UI</h1>
+      <p>Demonstrates jQuery FAQ slide toggles, dynamic <code>.css()</code> manipulation, and fade-in/fade-out login animations.</p>
+    </div>
+
+    <section class="card">
+      <h2>1. FAQ Section (Toggle Effect)</h2>
+      <div class="faq-item">
+        <div class="faq-question">What is jQuery used for? <span>+</span></div>
+        <div class="faq-answer">jQuery simplifies DOM traversal, event handling, CSS updates, and UI animations across browsers.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">How does slideToggle() work? <span>+</span></div>
+        <div class="faq-answer"><code>slideToggle()</code> animates the height of matched elements to smoothly expand or collapse content.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Can jQuery update CSS dynamically? <span>+</span></div>
+        <div class="faq-answer">Yes! Using <code>$(selector).css({ property: value })</code> updates inline styles immediately.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Dynamic CSS Properties</h2>
+      <button type="button" id="accentPurpleBtn">Purple Theme</button>
+      <button type="button" id="accentEmeraldBtn">Emerald Theme</button>
+      <button type="button" id="increaseFontBtn">Increase Font</button>
+      <button type="button" id="resetCssBtn">Reset Styles</button>
+      <div id="styleTarget">
+        Click the buttons above to dynamically modify my border, background, text color, and font size using jQuery <code>.css()</code>.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Login Form (Fade-In / Fade-Out)</h2>
+      <button type="button" id="showLoginBtn">Fade In Login Form</button>
+      <button type="button" id="hideLoginBtn">Fade Out Login Form</button>
+
+      <div id="loginPanel">
+        <form id="jqueryLoginForm">
+          <label for="jqUser">Username</label>
+          <input type="text" id="jqUser" placeholder="Enter username" required />
+          <label for="jqPass">Password</label>
+          <input type="password" id="jqPass" placeholder="Enter password" required />
+          <button type="submit">Sign In</button>
+          <p id="loginFeedback" style="margin:0.6rem 0 0;color:#34d399;"></p>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    $(document).ready(function () {
+      // 1. FAQ toggle effect
+      $(".faq-question").on("click", function () {
+        var answer = $(this).next(".faq-answer");
+        answer.slideToggle(250);
+        var indicator = $(this).find("span");
+        indicator.text(indicator.text() === "+" ? "-" : "+");
+      });
+
+      // 2. Dynamic CSS properties
+      var currentSize = 16;
+      $("#accentPurpleBtn").on("click", function () {
+        $("#styleTarget").css({
+          "border-color": "#a855f7",
+          "background-color": "#2e1065",
+          "color": "#f3e8ff"
+        });
+      });
+
+      $("#accentEmeraldBtn").on("click", function () {
+        $("#styleTarget").css({
+          "border-color": "#10b981",
+          "background-color": "#064e3b",
+          "color": "#ecfdf5"
+        });
+      });
+
+      $("#increaseFontBtn").on("click", function () {
+        currentSize = Math.min(currentSize + 2, 26);
+        $("#styleTarget").css("font-size", currentSize + "px");
+      });
+
+      $("#resetCssBtn").on("click", function () {
+        currentSize = 16;
+        $("#styleTarget").css({
+          "border-color": "#38bdf8",
+          "background-color": "#0f172a",
+          "color": "#e2e8f0",
+          "font-size": "16px"
+        });
+      });
+
+      // 3. Login form fade-in / fade-out
+      $("#showLoginBtn").on("click", function () {
+        $("#loginPanel").fadeIn(350);
+      });
+
+      $("#hideLoginBtn").on("click", function () {
+        $("#loginPanel").fadeOut(350);
+      });
+
+      $("#jqueryLoginForm").on("submit", function (e) {
+        e.preventDefault();
+        var user = $("#jqUser").val().trim();
+        $("#loginFeedback").text("Welcome, " + user + "! Login animated with jQuery.");
+      });
+    });
+  </script>
+</body>
+</html>
